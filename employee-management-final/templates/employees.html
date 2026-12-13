@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+{% block page_heading %}Employees{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div><h1>Your people</h1><p>Manage employee records stored in Azure SQL Database.</p></div>
+</div>
+<div class="panel add-panel">
+  <div class="panel-heading"><div><h2><i class="bi bi-person-plus me-2 text-primary"></i>Add an employee</h2><p>New records are inserted into dbo.Employees.</p></div></div>
+  <form method="post" action="{{ url_for('add_employee') }}" class="row g-3 align-items-end">
+    <div class="col-md-4"><label class="form-label">Employee name</label><input class="form-control" name="employee_name" maxlength="100" placeholder="e.g. Priya Sharma" required></div>
+    <div class="col-md-3"><label class="form-label">Department</label><input class="form-control" name="department" maxlength="50" placeholder="e.g. Engineering" required></div>
+    <div class="col-md-3"><label class="form-label">Salary (₹)</label><input class="form-control" name="salary" type="number" min="0" step="1" placeholder="e.g. 45000" required></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary btn-add" type="submit"><i class="bi bi-plus-lg"></i> Save</button></div>
+  </form>
+</div>
+<div class="panel">
+  <div class="panel-heading"><div><h2>All employees</h2><p>Records fetched live from the Employees table.</p></div><span class="record-count">{{ employees|length }} records</span></div>
+  <div class="table-responsive">
+    <table class="table employee-table align-middle mb-0">
+      <thead><tr><th>EMPLOYEE</th><th>DEPARTMENT</th><th>EMPLOYEE ID</th><th class="text-end">SALARY</th></tr></thead>
+      <tbody>
+      {% for emp in employees %}
+        <tr><td><div class="person-cell"><div class="person-avatar">{{ emp.EmployeeName[:1]|upper }}</div><strong>{{ emp.EmployeeName }}</strong></div></td><td><span class="dept-chip">{{ emp.Department }}</span></td><td class="muted-cell">#{{ emp.EmployeeID }}</td><td class="text-end salary-cell">₹{{ "{:,.0f}".format(emp.Salary) }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="empty-state">No records to display. Add your first employee above.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

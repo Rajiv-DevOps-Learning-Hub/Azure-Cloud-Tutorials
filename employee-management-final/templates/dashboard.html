@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block page_heading %}Overview{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div><h1>Good to see you <span class="wave">✦</span></h1><p>Here’s what’s happening with your people today.</p></div>
+  <a class="btn btn-primary btn-add" href="{{ url_for('employees') }}"><i class="bi bi-plus-lg"></i> Add employee</a>
+</div>
+<div class="connection-banner {% if db_connected %}connected{% else %}disconnected{% endif %}">
+  <div class="connection-icon"><i class="bi {% if db_connected %}bi-database-check{% else %}bi-database-exclamation{% endif %}"></i></div>
+  <div><strong>{% if db_connected %}Database connected{% else %}Database connection needs attention{% endif %}</strong><small>{% if db_connected %}Live data from Azure SQL · AppServiceDB{% else %}The app is running, but it could not query Azure SQL. Check App Settings and network configuration.{% endif %}</small></div>
+  <span class="connection-pill">{% if db_connected %}LIVE{% else %}CHECK{% endif %}</span>
+</div>
+{% if not db_connected and db_error %}<div class="alert alert-warning small">Connection detail: {{ db_error }}</div>{% endif %}
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-top"><span>Total employees</span><span class="stat-icon blue"><i class="bi bi-people"></i></span></div><div class="stat-value">{{ stats.employee_count }}</div><div class="stat-foot">People in your database</div></div>
+  <div class="stat-card"><div class="stat-top"><span>Departments</span><span class="stat-icon purple"><i class="bi bi-diagram-3"></i></span></div><div class="stat-value">{{ stats.department_count }}</div><div class="stat-foot">Distinct departments</div></div>
+  <div class="stat-card"><div class="stat-top"><span>Monthly payroll</span><span class="stat-icon green"><i class="bi bi-wallet2"></i></span></div><div class="stat-value">₹{{ "{:,.0f}".format(stats.salary_total or 0) }}</div><div class="stat-foot">Sum of listed salaries</div></div>
+  <div class="stat-card"><div class="stat-top"><span>Average salary</span><span class="stat-icon orange"><i class="bi bi-graph-up-arrow"></i></span></div><div class="stat-value">₹{{ "{:,.0f}".format(stats.average_salary or 0) }}</div><div class="stat-foot">Average per employee</div></div>
+</div>
+<div class="panel">
+  <div class="panel-heading"><div><h2>Recently added employees</h2><p>Latest records retrieved directly from dbo.Employees</p></div><a class="text-link" href="{{ url_for('employees') }}">View all <i class="bi bi-arrow-right"></i></a></div>
+  <div class="table-responsive">
+    <table class="table employee-table align-middle mb-0">
+      <thead><tr><th>EMPLOYEE</th><th>DEPARTMENT</th><th>EMPLOYEE ID</th><th class="text-end">SALARY</th></tr></thead>
+      <tbody>
+      {% for emp in employees %}
+        <tr><td><div class="person-cell"><div class="person-avatar">{{ emp.EmployeeName[:1]|upper }}</div><strong>{{ emp.EmployeeName }}</strong></div></td><td><span class="dept-chip">{{ emp.Department }}</span></td><td class="muted-cell">#{{ emp.EmployeeID }}</td><td class="text-end salary-cell">₹{{ "{:,.0f}".format(emp.Salary) }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="empty-state">No employee records found yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
